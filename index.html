@@ -44,8 +44,8 @@
         /* 画面下部：コントロールパネル */
         #bottom-panel {
             width: 100%;
-            padding: 0 20px; /* パディング調整 */
-            background: rgba(0, 0, 0, 0.9); /* 少し濃く */
+            padding: 0 20px;
+            background: rgba(0, 0, 0, 0.9);
             border-top: 1px solid #333;
             display: flex;
             justify-content: space-between;
@@ -79,9 +79,10 @@
             pointer-events: none;
         }
         
+        /* タイトル設定：以前の1/4程度 (22vw -> 6vw) */
         h1 {
             font-family: 'Montserrat', sans-serif;
-            font-size: 22vw !important;
+            font-size: 6vw !important; 
             font-weight: 900 !important;
             text-transform: uppercase;
             letter-spacing: -0.05em;
@@ -89,9 +90,9 @@
             background: linear-gradient(45deg, #fff, #888);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            text-shadow: 0 0 4vw rgba(255, 255, 255, 0.3);
+            text-shadow: 0 0 2vw rgba(255, 255, 255, 0.3);
             text-align: center;
-            line-height: 0.85 !important;
+            line-height: 1.2 !important;
             width: 100%;
             display: block;
         }
@@ -125,6 +126,29 @@
             z-index: 10;
         }
 
+        /* 個数選択ボタン */
+        .count-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .count-btn {
+            padding: 10px 20px;
+            font-size: 1.2rem;
+            background: #333;
+            color: #888;
+            border: 2px solid #555;
+            border-radius: 8px;
+            min-width: 80px;
+        }
+        .count-btn.active {
+            background: #fff;
+            color: #000;
+            border-color: #fff;
+            box-shadow: 0 0 15px rgba(255,255,255,0.5);
+            transform: scale(1.1);
+        }
+
         /* QUITボタン */
         #quit-btn {
             padding: 8px 24px;
@@ -133,7 +157,7 @@
             color: white;
             border-radius: 4px;
             letter-spacing: 1px;
-            min-width: 80px; /* 幅確保 */
+            min-width: 80px;
             text-align: center;
         }
         #quit-btn:hover {
@@ -146,7 +170,7 @@
             text-align: right;
             font-size: 0.9rem;
             color: #aaa;
-            min-width: 80px; /* 幅確保 */
+            min-width: 120px;
         }
         .best-title {
             font-size: 0.7rem;
@@ -172,13 +196,12 @@
             font-weight: bold;
         }
 
-        /* タイマー表示 (下部パネル内へ移動) */
+        /* タイマー表示 */
         #timer-display {
             font-size: 2.5rem;
             font-weight: bold;
             color: #fff;
             text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
-            /* 中央配置 */
             flex-grow: 1;
             text-align: center;
             line-height: 1;
@@ -189,20 +212,21 @@
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 4px;
+            gap: 2px;
             width: 100%;
-            max-width: 800px;
+            max-width: 900px;
             margin: 0 auto;
         }
         .progress-item {
-            width: 24px;
-            height: 24px;
+            /* JSで動的にサイズ調整するがデフォルト値も設定 */
+            width: 20px;
+            height: 20px;
             display: flex;
             align-items: center;
             justify-content: center;
             border: 1px solid #444;
-            border-radius: 3px;
-            font-size: 0.8rem;
+            border-radius: 2px;
+            font-size: 0.7rem;
             color: #666;
             background: rgba(0,0,0,0.5);
         }
@@ -231,19 +255,19 @@
         }
 
         @media (max-width: 600px) {
-            h1 { font-size: 24vw !important; line-height: 0.85 !important; margin-bottom: 10px; }
+            h1 { font-size: 10vw !important; line-height: 1.2 !important; margin-bottom: 10px; }
             .menu-btn { padding: 8px 20px; font-size: 0.9rem; min-width: 240px; margin: 3px;}
             
             #bottom-panel { padding: 0 10px; height: 60px; }
             #quit-btn { padding: 6px 12px; font-size: 0.8rem; min-width: 60px; }
             
             #score-area { font-size: 0.7rem; min-width: 60px; }
-            .best-title { display: none; /* スマホではタイトル消してスッキリさせる */ }
+            .best-title { display: none; }
             .score-list { flex-direction: column; gap: 0; }
             .score-time { font-size: 0.8rem; }
             
             #timer-display { font-size: 1.8rem; }
-            .progress-item { width: 18px; height: 18px; font-size: 0.6rem; gap: 2px; }
+            .count-btn { padding: 8px 15px; font-size: 1rem; min-width: 60px; }
         }
     </style>
 </head>
@@ -261,7 +285,6 @@
         <div id="bottom-panel" class="hidden">
             <button id="quit-btn">QUIT</button>
             
-            <!-- タイマーをここに移動 -->
             <div id="timer-display">0.000</div>
 
             <div id="score-area">
@@ -275,9 +298,17 @@
 
     <!-- タイトル画面 -->
     <div id="start-screen" class="screen">
-        <h1>SPEED<br>COUNT!</h1>
+        <h1>SPEED COUNT!</h1>
+        
         <div class="flex flex-col items-center">
-            <p class="mb-2 text-gray-400 font-bold tracking-widest text-sm md:text-base">SELECT MODE</p>
+            <p class="mb-2 text-gray-400 font-bold tracking-widest text-sm md:text-base">SELECT COUNT</p>
+            <div class="count-selector">
+                <button class="count-btn active" onclick="selectCount(20)">20</button>
+                <button class="count-btn" onclick="selectCount(30)">30</button>
+                <button class="count-btn" onclick="selectCount(50)">50</button>
+            </div>
+
+            <p class="mb-2 text-gray-400 font-bold tracking-widest text-sm md:text-base mt-2">SELECT MODE</p>
             <button id="start-vanish-btn" class="menu-btn" style="background: #dcfce7; color: #14532d;">
                 VANISH MODE
                 <span class="mode-desc">正解すると消える</span>
@@ -299,7 +330,7 @@
 
     <!-- 結果画面 -->
     <div id="result-screen" class="screen hidden">
-        <h1 style="font-size: 20vw !important;">CLEAR!</h1>
+        <h1 style="font-size: 15vw !important;">CLEAR!</h1>
         <div class="text-xl text-gray-300 mb-2 mt-4">TIME</div>
         <div id="final-time" class="result-time" style="font-size: 4rem; color: #00ff88; text-shadow: 0 0 20px #00ff88;">0.000</div>
         <button id="retry-btn" class="menu-btn" style="margin-top: 30px;">TITLE</button>
@@ -336,58 +367,49 @@
             }
         }
 
-        // 正解音: 気持ちいい破裂音 (Pop)
+        // 正解音
         function playPopSound() {
             if (!audioCtx) return;
-            
             const t = audioCtx.currentTime;
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
-
             osc.connect(gain);
             gain.connect(audioCtx.destination);
-
             osc.type = 'sine';
             osc.frequency.setValueAtTime(880, t);
             osc.frequency.exponentialRampToValueAtTime(100, t + 0.1);
-
             gain.gain.setValueAtTime(0.5, t);
             gain.gain.exponentialRampToValueAtTime(0.01, t + 0.1);
-
             osc.start(t);
             osc.stop(t + 0.1);
         }
 
-        // ゲームクリア音: ファンファーレ
+        // ゲームクリア音
         function playClearSound() {
             if (!audioCtx) return;
-
             const now = audioCtx.currentTime;
             const notes = [523.25, 659.25, 783.99, 1046.50];
-            
             notes.forEach((freq, i) => {
                 const t = now + i * 0.08;
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
-
                 osc.connect(gain);
                 gain.connect(audioCtx.destination);
-
                 osc.type = 'triangle';
                 osc.frequency.setValueAtTime(freq, t);
-                
                 gain.gain.setValueAtTime(0, t);
                 gain.gain.linearRampToValueAtTime(0.3, t + 0.05);
                 gain.gain.exponentialRampToValueAtTime(0.01, t + 0.6);
-
                 osc.start(t);
                 osc.stop(t + 0.6);
             });
         }
 
-        // ゲーム定数
-        const MAX_NUMBER = 20;
-        const TARGET_RADIUS = 35; 
+
+        // ゲーム設定変数
+        let maxNumber = 20; // 選択された最大数
+        let targetRadius = 35; // 数に応じて変わる半径
+        
         const SAFE_AREA_TOP = 80;    
         const SAFE_AREA_BOTTOM = 90; 
 
@@ -408,24 +430,33 @@
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
-        function getBestScores(mode) {
-            const key = `speedcount_${mode}_best`;
+        // 個数選択
+        window.selectCount = function(count) {
+            maxNumber = count;
+            document.querySelectorAll('.count-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (parseInt(btn.innerText) === count) btn.classList.add('active');
+            });
+        };
+
+        function getBestScores(mode, count) {
+            const key = `speedcount_${mode}_${count}_best`; // キーに個数を含める
             const data = localStorage.getItem(key);
             return data ? JSON.parse(data) : [];
         }
 
         function saveScore(mode, time) {
-            const scores = getBestScores(mode);
+            const scores = getBestScores(mode, maxNumber);
             scores.push(parseFloat(time));
             scores.sort((a, b) => a - b);
             const top3 = scores.slice(0, 3);
-            localStorage.setItem(`speedcount_${mode}_best`, JSON.stringify(top3));
+            localStorage.setItem(`speedcount_${mode}_${maxNumber}_best`, JSON.stringify(top3));
             updateScoreUI(mode);
         }
 
         function updateScoreUI(mode) {
-            const scores = getBestScores(mode);
-            currentModeName.textContent = mode.toUpperCase().replace('-', ' '); 
+            const scores = getBestScores(mode, maxNumber);
+            currentModeName.textContent = `${mode.toUpperCase().replace('-', ' ')} (${maxNumber})`; // モード名に個数も表示
             
             let html = '';
             for (let i = 0; i < 3; i++) {
@@ -437,9 +468,19 @@
 
         function initProgressBar() {
             progressBar.innerHTML = '';
-            for (let i = 1; i <= MAX_NUMBER; i++) {
+            
+            // プログレスバーのアイテムサイズ調整
+            let itemSize = 24;
+            if (maxNumber === 30) itemSize = 20;
+            if (maxNumber === 50) itemSize = 14;
+
+            for (let i = 1; i <= maxNumber; i++) {
                 const div = document.createElement('div');
                 div.className = 'progress-item';
+                div.style.width = itemSize + 'px';
+                div.style.height = itemSize + 'px';
+                div.style.fontSize = (itemSize * 0.5) + 'px'; // 文字サイズも調整
+                
                 div.textContent = i;
                 div.id = `prog-${i}`;
                 progressBar.appendChild(div);
@@ -448,11 +489,13 @@
         }
 
         function updateProgressBar() {
-            for (let i = 1; i <= MAX_NUMBER; i++) {
+            for (let i = 1; i <= maxNumber; i++) {
                 const el = document.getElementById(`prog-${i}`);
                 if (!el) continue;
                 
-                el.className = 'progress-item'; 
+                el.className = 'progress-item';
+                // サイズはJSでインライン設定済みなのでclass上書きでも残るが念のため
+                
                 if (i < currentTarget) {
                     el.classList.add('done');
                 } else if (i === currentTarget) {
@@ -463,17 +506,30 @@
 
         function generateNumbers() {
             numbers = [];
-            const padding = 20; 
-            const minDist = TARGET_RADIUS * 2 + 10;
+            const padding = 10; 
+            
+            // 半径の自動調整
+            if (maxNumber === 20) targetRadius = 35;
+            if (maxNumber === 30) targetRadius = 28;
+            if (maxNumber === 50) targetRadius = 22; // 50個の場合はかなり小さく
 
-            for (let i = 1; i <= MAX_NUMBER; i++) {
+            // 画面サイズに応じてさらに小さくする（スマホ対策）
+            if (canvas.width < 600) {
+                 if (maxNumber === 20) targetRadius = 28;
+                 if (maxNumber === 30) targetRadius = 22;
+                 if (maxNumber === 50) targetRadius = 16;
+            }
+
+            const minDist = targetRadius * 2 + 5;
+
+            for (let i = 1; i <= maxNumber; i++) {
                 let x, y, valid;
                 let attempts = 0;
                 
                 do {
                     valid = true;
-                    x = Math.random() * (canvas.width - 2 * (TARGET_RADIUS + padding)) + TARGET_RADIUS + padding;
-                    y = Math.random() * (canvas.height - SAFE_AREA_TOP - SAFE_AREA_BOTTOM - 2 * TARGET_RADIUS) + TARGET_RADIUS + SAFE_AREA_TOP;
+                    x = Math.random() * (canvas.width - 2 * (targetRadius + padding)) + targetRadius + padding;
+                    y = Math.random() * (canvas.height - SAFE_AREA_TOP - SAFE_AREA_BOTTOM - 2 * targetRadius) + targetRadius + SAFE_AREA_TOP;
 
                     for (let n of numbers) {
                         const dist = Math.hypot(n.x - x, n.y - y);
@@ -483,10 +539,13 @@
                         }
                     }
                     attempts++;
-                    if (attempts > 1000) break; 
+                    if (attempts > 2000) {
+                        // どうしても配置できない場合は少し重なりを許容して配置しちゃう（無限ループ回避）
+                        break; 
+                    }
                 } while (!valid);
 
-                const speed = 1.5; 
+                const speed = maxNumber === 50 ? 1.0 : 1.5; // 50個のときは少しゆっくりに
                 const vx = (Math.random() - 0.5) * 2 * speed;
                 const vy = (Math.random() - 0.5) * 2 * speed;
 
@@ -496,7 +555,7 @@
                     y: y,
                     vx: vx,
                     vy: vy,
-                    r: TARGET_RADIUS,
+                    r: targetRadius,
                     cleared: false,
                     color: '#ffffff'
                 });
@@ -518,7 +577,6 @@
             startScreen.classList.add('hidden');
             resultScreen.classList.add('hidden');
             
-            // タイマーはパネル内にあるのでパネル表示で一緒に出る
             bottomPanel.classList.remove('hidden'); 
             
             startTime = Date.now();
@@ -579,7 +637,7 @@
             constructor(x, y) {
                 this.x = x;
                 this.y = y;
-                this.radius = TARGET_RADIUS;
+                this.radius = targetRadius;
                 this.alpha = 1.0;
             }
             update() {
@@ -597,7 +655,6 @@
 
         function handleInput(e) {
             if (gameState !== 'playing') return;
-            // パネル内のクリックは無視
             if (e.target.closest('#bottom-panel')) return;
 
             e.preventDefault();
@@ -619,21 +676,18 @@
                 if (num.cleared) continue;
 
                 const dist = Math.hypot(num.x - x, num.y - y);
+                // 判定も半径に応じて
                 if (dist < num.r * 1.5) {
                     if (num.value === currentTarget) {
                         num.cleared = true;
-                        
                         playPopSound(); 
-                        
-                        for(let i=0; i<10; i++) {
+                        for(let i=0; i<5; i++) { // パーティクル少し減らす
                             particles.push(new Particle(num.x, num.y, '#00ff88'));
                         }
                         ripples.push(new Ripple(num.x, num.y));
-
                         currentTarget++;
                         updateProgressBar();
-                        
-                        if (currentTarget > MAX_NUMBER) {
+                        if (currentTarget > maxNumber) {
                             gameClear();
                         }
                     }
